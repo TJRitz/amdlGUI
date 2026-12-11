@@ -1,9 +1,9 @@
 """
 settings_manager.py
-Управление пользовательскими настройками, конфигами и утилитами:
-- Чтение и запись user_settings.json
-- Генерация и синхронизация config.yaml для amdl
-- Подмена региона в ссылках Apple Music
+User settings, configs and utilities:
+- Reading and writing user_settings.json
+- Generating and syncing config.yaml for amdl
+- Replacing the region in Apple Music links
 """
 
 import json
@@ -23,7 +23,7 @@ from config import (
 
 
 def load_settings() -> dict:
-    """Загружает сохраненные настройки из user_settings.json."""
+    """Loads saved settings from user_settings.json."""
     if SETTINGS_FILE.exists():
         try:
             return json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
@@ -40,7 +40,7 @@ def save_settings(
     logged_in: bool = False,
     download_artwork: bool | None = None,
 ) -> None:
-    """Сохраняет пользовательские параметры в JSON и обновляет config.yaml."""
+    """Saves user settings to JSON and updates config.yaml."""
     INTERNAL_DIR.mkdir(parents=True, exist_ok=True)
     current = load_settings()
 
@@ -64,7 +64,7 @@ def save_settings(
 
 
 def sync_config_yaml(storefront: str, download_artwork: bool | None = None) -> None:
-    """Генерирует строго валидный config.yaml с динамическими путями в Music/AMDL_music."""
+    """Generates a strictly valid config.yaml with dynamic paths in Music/AMDL_music."""
     INTERNAL_DIR.mkdir(parents=True, exist_ok=True)
     ensure_music_dirs()
 
@@ -83,7 +83,7 @@ def sync_config_yaml(storefront: str, download_artwork: bool | None = None) -> N
   lite-server: "{WRAPPER_URL}"
   media-user-token: ""
   authorization-token: ""
-  language: "ru-RU"
+  language: "en-US"
   storefront: "{storefront}"
   exit-on-error: false
   max-memory-limit: 0
@@ -148,7 +148,7 @@ convert:
 
 
 def normalize_url(url: str, storefront: str) -> str:
-    """Подменяет двухбуквенный код региона в ссылке Apple Music, сохраняя параметры трека."""
+    """Replaces the two-letter region code in an Apple Music link, preserving track parameters."""
     return re.sub(
         r"(music\.apple\.com/)[a-z]{2}(?=[/-])",
         r"\1" + storefront,
