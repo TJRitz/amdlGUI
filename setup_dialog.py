@@ -1,9 +1,9 @@
 """
 setup_dialog.py
-Модальное окно первичной настройки и авторизации:
-- Ввод логина и пароля Apple ID
-- Выбор региона (storefront)
-- Интерактивный вход в wrapper-lite с поддержкой отправки кода 2FA
+First-run setup and sign-in modal:
+- Apple ID login and password entry
+- Region (storefront) selection
+- Interactive wrapper-lite sign-in with 2FA code submission
 """
 
 import subprocess
@@ -36,7 +36,7 @@ from settings_manager import load_settings, save_settings
 
 
 class SetupDialog(ctk.CTkToplevel):
-    """Модальное окно настройки: Apple ID, регион и вход с 2FA."""
+    """Setup modal: Apple ID, region and sign-in with 2FA."""
 
     def __init__(
         self,
@@ -49,7 +49,7 @@ class SetupDialog(ctk.CTkToplevel):
         self.on_complete = on_complete_callback
         self.login_process: subprocess.Popen | None = None
 
-        self.title("Настройка Apple Music Downloader")
+        self.title("Apple Music Downloader Setup")
         self.geometry("520x590")
         self.resizable(False, False)
         self.configure(fg_color=BG_COLOR)
@@ -78,7 +78,7 @@ class SetupDialog(ctk.CTkToplevel):
 
         ctk.CTkLabel(
             container,
-            text="Настройка аккаунта",
+            text="Account setup",
             font=("Segoe UI", 20, "bold"),
             text_color=TEXT_COLOR,
         ).pack(anchor="w", padx=20, pady=(18, 4))
@@ -86,8 +86,8 @@ class SetupDialog(ctk.CTkToplevel):
         ctk.CTkLabel(
             container,
             text=(
-                "Укажите данные аккаунта и регион подписки Apple Music.\n"
-                "Данные сохранятся в папку internal и больше не будут запрашиваться."
+                "Enter your account details and Apple Music subscription region.\n"
+                "The data will be saved in the internal folder and will not be asked again."
             ),
             font=("Segoe UI", 11),
             text_color=MUTED_TEXT,
@@ -117,7 +117,7 @@ class SetupDialog(ctk.CTkToplevel):
         # Пароль
         ctk.CTkLabel(
             container,
-            text="Пароль Apple ID:",
+            text="Apple ID password:",
             font=("Segoe UI", 12, "bold"),
             text_color=TEXT_COLOR,
         ).pack(anchor="w", padx=20, pady=(0, 4))
@@ -138,14 +138,14 @@ class SetupDialog(ctk.CTkToplevel):
         # Выбор региона (Storefront)
         ctk.CTkLabel(
             container,
-            text="Регион подписки (Storefront):",
+            text="Subscription region (Storefront):",
             font=("Segoe UI", 12, "bold"),
             text_color=TEXT_COLOR,
         ).pack(anchor="w", padx=20, pady=(0, 4))
 
-        current_sf = settings.get("storefront", "kz")
+        current_sf = settings.get("storefront", "us")
         display_values = list(STOREFRONTS.values())
-        default_display = STOREFRONTS.get(current_sf, STOREFRONTS["kz"])
+        default_display = STOREFRONTS.get(current_sf, STOREFRONTS["us"])
 
         self.region_var = ctk.StringVar(value=default_display)
         self.region_menu = ctk.CTkOptionMenu(
@@ -166,7 +166,7 @@ class SetupDialog(ctk.CTkToplevel):
 
         ctk.CTkLabel(
             tfa_frame,
-            text="Код 2FA (если запросит при входе):",
+            text="2FA code (if requested at sign-in):",
             font=("Segoe UI", 11, "bold"),
             text_color=TEXT_COLOR,
         ).pack(anchor="w", padx=12, pady=(8, 4))
@@ -178,7 +178,7 @@ class SetupDialog(ctk.CTkToplevel):
         self.tfa_entry = ctk.CTkEntry(
             tfa_row,
             textvariable=self.tfa_var,
-            placeholder_text="6-значный код",
+            placeholder_text="6-digit code",
             height=34,
             corner_radius=8,
             fg_color=BG_COLOR,
@@ -189,7 +189,7 @@ class SetupDialog(ctk.CTkToplevel):
 
         self.tfa_btn = ctk.CTkButton(
             tfa_row,
-            text="Отправить 2FA",
+            text="Send 2FA",
             width=120,
             height=34,
             corner_radius=8,
@@ -203,7 +203,7 @@ class SetupDialog(ctk.CTkToplevel):
         # Текст состояния
         self.status_lbl = ctk.CTkLabel(
             container,
-            text="Готово к сохранению",
+            text="Ready to save",
             font=("Segoe UI", 11),
             text_color=MUTED_TEXT,
         )
@@ -215,7 +215,7 @@ class SetupDialog(ctk.CTkToplevel):
 
         self.login_btn = ctk.CTkButton(
             btn_row,
-            text="Войти в Apple ID",
+            text="Sign in to Apple ID",
             height=40,
             corner_radius=10,
             fg_color=CARD_2_COLOR,
@@ -229,7 +229,7 @@ class SetupDialog(ctk.CTkToplevel):
 
         self.save_btn = ctk.CTkButton(
             btn_row,
-            text="Сохранить и продолжить",
+            text="Save and continue",
             height=40,
             corner_radius=10,
             fg_color=GREEN_COLOR,
@@ -245,7 +245,7 @@ class SetupDialog(ctk.CTkToplevel):
         for code, label in STOREFRONTS.items():
             if label == selected_label:
                 return code
-        return "kz"
+        return "us"
 
     def validate_inputs(self) -> tuple[str, str, str] | None:
         email = self.email_var.get().strip()
@@ -253,10 +253,10 @@ class SetupDialog(ctk.CTkToplevel):
         storefront = self.get_selected_storefront_code()
 
         if not email or "@" not in email:
-            self.status_lbl.configure(text="Введите корректный Apple ID (Email)", text_color=RED_COLOR)
+            self.status_lbl.configure(text="Enter a valid Apple ID (Email)", text_color=RED_COLOR)
             return None
         if not password:
-            self.status_lbl.configure(text="Введите пароль от Apple ID", text_color=RED_COLOR)
+            self.status_lbl.configure(text="Enter your Apple ID password", text_color=RED_COLOR)
             return None
         return email, password, storefront
 
@@ -269,7 +269,7 @@ class SetupDialog(ctk.CTkToplevel):
 
         if not WRAPPER_EXE.exists():
             self.status_lbl.configure(
-                text=f"{WRAPPER_EXE.name} не найден в папке internal!", text_color=RED_COLOR
+                text=f"{WRAPPER_EXE.name} not found in the internal folder!", text_color=RED_COLOR
             )
             return
 
@@ -280,10 +280,10 @@ class SetupDialog(ctk.CTkToplevel):
 
         creds = f"{email}:{password}"
         self.status_lbl.configure(
-            text="Идёт авторизация... Следите за логом или введите 2FA выше.",
+            text="Signing in... Watch the log or enter the 2FA code above.",
             text_color=YELLOW_COLOR,
         )
-        self.parent_app.log("Запущена авторизация Apple ID...")
+        self.parent_app.log("Apple ID sign-in started...")
 
         def _login_worker():
             popen_kwargs: dict = {
@@ -313,7 +313,7 @@ class SetupDialog(ctk.CTkToplevel):
                             self.after(
                                 0,
                                 lambda: self.status_lbl.configure(
-                                    text="Требуется код 2FA! Введите его в поле выше и нажмите Отправить.",
+                                    text="A 2FA code is required! Enter it in the field above and click Send.",
                                     text_color=YELLOW_COLOR,
                                 ),
                             )
@@ -323,7 +323,7 @@ class SetupDialog(ctk.CTkToplevel):
                     self.after(
                         0,
                         lambda: self.status_lbl.configure(
-                            text="Авторизация успешна! Нажмите «Сохранить и продолжить».",
+                            text="Sign-in successful! Click Save and continue.",
                             text_color=GREEN_COLOR,
                         ),
                     )
@@ -331,7 +331,7 @@ class SetupDialog(ctk.CTkToplevel):
                     self.after(
                         0,
                         lambda: self.status_lbl.configure(
-                            text="Процесс входа завершён. Проверьте лог главного окна.",
+                            text="Sign-in process finished. Check the main window log.",
                             text_color=MUTED_TEXT,
                         ),
                     )
@@ -340,7 +340,7 @@ class SetupDialog(ctk.CTkToplevel):
                 self.after(
                     0,
                     lambda msg=err_msg: self.status_lbl.configure(
-                        text=f"Ошибка запуска: {msg}", text_color=RED_COLOR
+                        text=f"Launch error: {msg}", text_color=RED_COLOR
                     ),
                 )
             finally:
@@ -352,7 +352,7 @@ class SetupDialog(ctk.CTkToplevel):
     def send_2fa_code(self):
         code = self.tfa_var.get().strip()
         if not code:
-            self.status_lbl.configure(text="Введите 6-значный код 2FA", text_color=RED_COLOR)
+            self.status_lbl.configure(text="Enter the 6-digit 2FA code", text_color=RED_COLOR)
             return
 
         if self.login_process and self.login_process.poll() is None and self.login_process.stdin:
@@ -360,18 +360,18 @@ class SetupDialog(ctk.CTkToplevel):
                 self.login_process.stdin.write(code + "\n")
                 self.login_process.stdin.flush()
                 self.status_lbl.configure(
-                    text="Код 2FA отправлен! Ожидайте подтверждения...",
+                    text="2FA code sent! Waiting for confirmation...",
                     text_color=GREEN_COLOR,
                 )
                 self.tfa_var.set("")
             except OSError as err:
                 self.status_lbl.configure(
-                    text=f"Ошибка отправки кода: {err}",
+                    text=f"Error sending code: {err}",
                     text_color=RED_COLOR,
                 )
         else:
             self.status_lbl.configure(
-                text="Процесс входа не активен. Сначала нажмите «Войти в Apple ID».",
+                text="Sign-in process is not active. Click Sign in to Apple ID first.",
                 text_color=YELLOW_COLOR,
             )
 
