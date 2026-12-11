@@ -1,6 +1,6 @@
 """
 main.py
-Точка входа и главный графический интерфейс (GUI) Apple Music Downloader.
+Entry point and main graphical interface (GUI) of Apple Music Downloader.
 """
 from __future__ import annotations
 from logger import app_logger, collect_environment_snapshot
@@ -51,7 +51,7 @@ class App(ctk.CTk):
     def __init__(self):
         self.is_downloading = False
 
-        app_logger.info("Запуск приложения Apple Music Downloader GUI")
+        app_logger.info("Starting the Apple Music Downloader GUI application")
         app_logger.debug(f"\n{collect_environment_snapshot()}")
 
         super().__init__()
@@ -88,12 +88,12 @@ class App(ctk.CTk):
         if not self.settings.get("setup_complete"):
             self.after(200, self.open_setup_wizard)
         else:
-            sync_config_yaml(self.settings.get("storefront", "kz"))
+            sync_config_yaml(self.settings.get("storefront", "us"))
             self.update_region_badge()
             self.after(300, self.start_wrapper)
 
     def bind_clipboard_shortcuts(self):
-        """Регистрируем горячие клавиши напрямую на классе Entry (актуально для Windows)."""
+        """Registering hotkeys directly on the Entry class (relevant for Windows)."""
         if IS_WIN:
             self.bind_class("Entry", "<Control-KeyPress>", self._handle_clipboard_keys)
 
@@ -153,7 +153,7 @@ class App(ctk.CTk):
 
         self.status_pill = ctk.CTkLabel(
             header,
-            text="● Готово",
+            text="● Ready",
             font=("Segoe UI", 11, "bold"),
             text_color=GREEN_COLOR,
             fg_color=CARD_COLOR,
@@ -165,7 +165,7 @@ class App(ctk.CTk):
 
         self.settings_btn = ctk.CTkButton(
             header,
-            text="⚙ Настройки / Аккаунт",
+            text="⚙ Settings / Account",
             width=160,
             height=32,
             corner_radius=14,
@@ -179,7 +179,7 @@ class App(ctk.CTk):
 
         self.region_badge = ctk.CTkLabel(
             header,
-            text=f"Регион: {self.settings.get('storefront', 'kz').upper()}",
+            text=f"Region: {self.settings.get('storefront', 'us').upper()}",
             font=("Segoe UI", 11, "bold"),
             text_color=MUTED_TEXT,
             fg_color=CARD_COLOR,
@@ -198,7 +198,7 @@ class App(ctk.CTk):
 
         ctk.CTkLabel(
             quality_row,
-            text="Формат и качество звука:",
+            text="Audio format and quality:",
             font=("Segoe UI", 12, "bold"),
             text_color=TEXT_COLOR,
         ).pack(side="left", padx=(0, 14))
@@ -232,7 +232,7 @@ class App(ctk.CTk):
 
         ctk.CTkLabel(
             search_card,
-            text="Поиск трека в каталоге Apple Music",
+            text="Search for a track in the Apple Music catalog",
             font=("Segoe UI", 13, "bold"),
             text_color=TEXT_COLOR,
         ).pack(anchor="w", padx=18, pady=(12, 6))
@@ -244,7 +244,7 @@ class App(ctk.CTk):
         self.search_entry = ctk.CTkEntry(
             search_row,
             textvariable=self.search_var,
-            placeholder_text="Введите название трека или артиста (например: SICKO MODE Travis Scott)",
+            placeholder_text="Enter a track title or artist (for example: SICKO MODE Travis Scott)",
             height=40,
             corner_radius=12,
             fg_color=CARD_2_COLOR,
@@ -257,7 +257,7 @@ class App(ctk.CTk):
 
         self.search_button = ctk.CTkButton(
             search_row,
-            text="Найти",
+            text="Search",
             width=110,
             height=40,
             corner_radius=12,
@@ -278,7 +278,7 @@ class App(ctk.CTk):
 
         self.empty_search_label = ctk.CTkLabel(
             self.results_frame,
-            text="Результаты поиска появятся здесь — нажмите «Скачать» напротив нужного трека",
+            text="Search results will appear here — click Download next to the track you want",
             font=("Segoe UI", 11),
             text_color=MUTED_TEXT,
         )
@@ -290,7 +290,7 @@ class App(ctk.CTk):
 
         ctk.CTkLabel(
             link_card,
-            text="Или вставьте прямую ссылку Apple Music",
+            text="Or paste a direct Apple Music link",
             font=("Segoe UI", 13, "bold"),
             text_color=TEXT_COLOR,
         ).pack(anchor="w", padx=18, pady=(10, 4))
@@ -319,7 +319,7 @@ class App(ctk.CTk):
 
         self.download_button = ctk.CTkButton(
             btn_row,
-            text="Скачать по ссылке",
+            text="Download from link",
             width=180,
             height=38,
             corner_radius=12,
@@ -333,7 +333,7 @@ class App(ctk.CTk):
 
         self.convert_button = ctk.CTkButton(
             btn_row,
-            text="Конвертировать m4a в MP3",
+            text="Convert m4a to MP3",
             width=200,
             height=38,
             corner_radius=12,
@@ -349,7 +349,7 @@ class App(ctk.CTk):
 
         self.open_folder_button = ctk.CTkButton(
             btn_row,
-            text="📂 Папка AMDL_music",
+            text="📂 AMDL_music folder",
             width=175,
             height=38,
             corner_radius=12,
@@ -363,10 +363,10 @@ class App(ctk.CTk):
         )
         self.open_folder_button.pack(side="left", padx=(10, 0))
 
-        self.auto_convert = ctk.BooleanVar(value=True)
+        self.auto_convert = ctk.BooleanVar(value=False)
         self.auto_convert_cb = ctk.CTkCheckBox(
             actions_card,
-            text="Автоматически конвертировать в MP3 320 kbps и удалять исходный m4a (для ALAC/AAC)",
+            text="Automatically convert to MP3 320 kbps and delete the source m4a (for ALAC/AAC)",
             variable=self.auto_convert,
             font=("Segoe UI", 11),
             text_color=TEXT_COLOR,
@@ -379,7 +379,7 @@ class App(ctk.CTk):
         self.download_artwork = ctk.BooleanVar(value=self.settings.get("download_artwork", True))
         self.artwork_switch = ctk.CTkSwitch(
             actions_card,
-            text="Скачивать и вшивать обложку альбома",
+            text="Download and embed album artwork",
             variable=self.download_artwork,
             command=self.on_artwork_toggle_changed,
             font=("Segoe UI", 11),
@@ -396,7 +396,7 @@ class App(ctk.CTk):
 
         ctk.CTkLabel(
             log_card,
-            text="Лог работы",
+            text="Activity log",
             font=("Segoe UI", 13, "bold"),
             text_color=TEXT_COLOR,
         ).pack(anchor="w", padx=18, pady=(10, 4))
@@ -447,11 +447,11 @@ class App(ctk.CTk):
         save_settings(
             email=self.settings.get("email", ""),
             password=self.settings.get("password", ""),
-            storefront=self.settings.get("storefront", "kz"),
+            storefront=self.settings.get("storefront", "us"),
             quality=code,
             logged_in=self.settings.get("logged_in", False),
         )
-        self.log(f"Выбрано качество: {value} (флаг: --{code})")
+        self.log(f"Selected quality: {value} (flag: --{code})")
 
     def on_artwork_toggle_changed(self):
         enabled = bool(self.download_artwork.get())
@@ -459,13 +459,13 @@ class App(ctk.CTk):
         save_settings(
             email=self.settings.get("email", ""),
             password=self.settings.get("password", ""),
-            storefront=self.settings.get("storefront", "kz"),
+            storefront=self.settings.get("storefront", "us"),
             quality=self.settings.get("quality", "alac"),
             logged_in=self.settings.get("logged_in", False),
             download_artwork=enabled,
         )
-        state_text = "включено" if enabled else "выключено"
-        self.log(f"Скачивание обложки: {state_text}")
+        state_text = "on" if enabled else "off"
+        self.log(f"Downloading artwork: {state_text}")
     def get_current_quality_flag(self) -> str:
         selected_label = self.quality_var.get()
         return QUALITY_OPTIONS.get(selected_label, "alac")
@@ -476,68 +476,68 @@ class App(ctk.CTk):
 
     def on_setup_completed(self):
         self.settings = load_settings()
-        sf = self.settings.get("storefront", "kz")
+        sf = self.settings.get("storefront", "us")
         self.update_region_badge()
-        self.log(f"Настройки сохранены. Активный регион: {sf.upper()}")
+        self.log(f"Settings saved. Active region: {sf.upper()}")
         self.start_wrapper()
 
     def update_region_badge(self):
-        sf = self.settings.get("storefront", "kz").upper()
-        self.region_badge.configure(text=f"Регион: {sf}")
+        sf = self.settings.get("storefront", "us").upper()
+        self.region_badge.configure(text=f"Region: {sf}")
 
     def start_wrapper(self):
         if is_wrapper_running():
-            self.log("wrapper-lite уже работает на 127.0.0.1:12340.")
-            self.set_status("wrapper работает", GREEN_COLOR)
+            self.log("wrapper-lite is already running on 127.0.0.1:12340.")
+            self.set_status("wrapper is running", GREEN_COLOR)
             return
 
         if not WRAPPER_EXE.exists():
-            self.log(f"Не найден wrapper-lite:\n{WRAPPER_EXE}")
-            self.set_status("Нет wrapper", RED_COLOR)
+            self.log(f"wrapper-lite not found:\n{WRAPPER_EXE}")
+            self.set_status("No wrapper", RED_COLOR)
             return
 
-        self.log("Запускаю wrapper-lite в фоновом режиме...")
+        self.log("Starting wrapper-lite in the background...")
 
         try:
             self.wrapper_process = start_wrapper_process()
         except OSError as error:
-            self.log(f"Не удалось запустить wrapper-lite: {error}")
-            self.set_status("Ошибка", RED_COLOR)
+            self.log(f"Failed to start wrapper-lite: {error}")
+            self.set_status("Error", RED_COLOR)
             return
 
-        self.set_status("wrapper запускается...", YELLOW_COLOR)
+        self.set_status("wrapper is starting...", YELLOW_COLOR)
 
         def _wait():
             success = wait_for_wrapper(timeout_seconds=60, interval=2.0, on_tick=self.log)
             if success:
-                self.log("wrapper-lite успешно поднят в фоне (127.0.0.1:12340).")
-                self.after(0, lambda: self.set_status("wrapper работает", GREEN_COLOR))
+                self.log("wrapper-lite started successfully in the background (127.0.0.1:12340).")
+                self.after(0, lambda: self.set_status("wrapper is running", GREEN_COLOR))
             else:
-                self.log("wrapper-lite не ответил за 60 секунд.")
-                self.after(0, lambda: self.set_status("Ошибка wrapper", RED_COLOR))
+                self.log("wrapper-lite did not respond within 60 seconds.")
+                self.after(0, lambda: self.set_status("wrapper error", RED_COLOR))
 
         threading.Thread(target=_wait, daemon=True).start()
 
     def start_search(self):
         query = self.search_var.get().strip()
         if not query:
-            self.log("Введите запрос для поиска.")
+            self.log("Enter a search query.")
             return
 
-        storefront = self.settings.get("storefront", "kz")
-        self.search_button.configure(state="disabled", text="Ищу...")
-        self.set_status("Поиск треков...", YELLOW_COLOR)
-        self.log(f"Ищу в каталоге ({storefront.upper()}): {query}")
+        storefront = self.settings.get("storefront", "us")
+        self.search_button.configure(state="disabled", text="Searching...")
+        self.set_status("Searching for tracks...", YELLOW_COLOR)
+        self.log(f"Searching the catalog ({storefront.upper()}): {query}")
 
         def _search_thread():
             try:
                 results = search_apple_music(query, storefront, limit=15)
                 self.after(0, lambda: self.render_search_results(results))
             except Exception as err:
-                self.log(f"Ошибка при поиске: {err}")
-                self.after(0, lambda: self.set_status("Ошибка поиска", RED_COLOR))
+                self.log(f"Search error: {err}")
+                self.after(0, lambda: self.set_status("Search error", RED_COLOR))
             finally:
-                self.after(0, lambda: self.search_button.configure(state="normal", text="Найти"))
+                self.after(0, lambda: self.search_button.configure(state="normal", text="Search"))
 
         threading.Thread(target=_search_thread, daemon=True).start()
 
@@ -548,18 +548,18 @@ class App(ctk.CTk):
         if not results:
             ctk.CTkLabel(
                 self.results_frame,
-                text="Ничего не найдено в выбранном регионе. Попробуйте другой запрос.",
+                text="Nothing found in the selected region. Try a different query.",
                 font=("Segoe UI", 11),
                 text_color=MUTED_TEXT,
             ).pack(pady=35)
-            self.set_status("Готово", GREEN_COLOR)
+            self.set_status("Done", GREEN_COLOR)
             return
 
-        self.set_status(f"Найдено: {len(results)}", GREEN_COLOR)
+        self.set_status(f"Found: {len(results)}", GREEN_COLOR)
 
         for item in results:
-            track_name = item.get("track_name", "Без названия")
-            artist_name = item.get("artist_name", "Неизвестный исполнитель")
+            track_name = item.get("track_name", "Untitled")
+            artist_name = item.get("artist_name", "Unknown artist")
             album_name = item.get("album_name", "")
             duration_str = item.get("duration", "")
             track_url = item.get("url", "")
@@ -584,7 +584,7 @@ class App(ctk.CTk):
 
             dl_btn = ctk.CTkButton(
                 row,
-                text="Скачать",
+                text="Download",
                 width=90,
                 height=28,
                 corner_radius=8,
@@ -598,16 +598,16 @@ class App(ctk.CTk):
 
     def download_from_search(self, track_url: str, display_name: str):
         if not track_url:
-            self.log("У выбранного трека отсутствует ссылка.")
+            self.log("The selected track has no link.")
             return
 
         if self.is_downloading or (self.download_process and self.download_process.poll() is None):
-            self.log("Загрузка уже идёт, подождите...")
+            self.log("A download is already in progress, please wait...")
             return
 
         # Просто записываем текст в поле ввода, не вызывая повторно start_download через bind/trace
         self.url_var.set(track_url)
-        self.log(f"Выбран трек: {display_name}")
+        self.log(f"Selected track: {display_name}")
         self.start_download()
 
     def start_download(self):
@@ -616,18 +616,18 @@ class App(ctk.CTk):
 
         url = self.url_var.get().strip()
         if not url:
-            self.log("Вставьте ссылку Apple Music или выберите трек в поиске.")
-            self.set_status("Нет ссылки", RED_COLOR)
+            self.log("Paste an Apple Music link or pick a track from search.")
+            self.set_status("No link", RED_COLOR)
             return
 
         # Активируем флаг и выключаем кнопку
         self.is_downloading = True
         self.download_button.configure(state="disabled")
 
-        storefront = self.settings.get("storefront", "kz")
+        storefront = self.settings.get("storefront", "us")
         url = normalize_url(url, storefront)
         quality_code = self.get_current_quality_flag()
-        self.log(f"Запуск скачивания ({storefront.upper()}, качество: {self.quality_var.get()}): {url}")
+        self.log(f"Starting download ({storefront.upper()}, quality: {self.quality_var.get()}): {url}")
 
         download_errors = []
         is_codec_missing = False
@@ -638,18 +638,18 @@ class App(ctk.CTk):
             lower_line = line_str.lower()
 
             if "load config failed" in lower_line or "parse config.yaml" in lower_line:
-                download_errors.append("Ошибка структуры config.yaml.")
+                download_errors.append("config.yaml structure error.")
             if "no codec found" in lower_line:
                 is_codec_missing = True
-                download_errors.append("Нет кодека Dolby Atmos для этого трека.")
+                download_errors.append("No Dolby Atmos codec for this track.")
             elif "404 not found" in lower_line:
-                download_errors.append("Трек не найден (404 Not Found).")
+                download_errors.append("Track not found (404 Not Found).")
             elif "failed to rip" in lower_line:
-                download_errors.append(f"Ошибка рипа: {line_str}")
+                download_errors.append(f"Rip error: {line_str}")
             elif "invalid ckc" in lower_line:
-                download_errors.append("Ошибка лицензии Apple (Invalid CKC).")
+                download_errors.append("Apple license error (Invalid CKC).")
             elif "the process cannot access the file" in lower_line:
-                download_errors.append("Конфликт доступа к файлу в системе.")
+                download_errors.append("File access conflict in the system.")
 
             self.log(line_str)
 
@@ -661,26 +661,26 @@ class App(ctk.CTk):
             self.download_process = None
 
             if returncode == 0 and not download_errors:
-                self.log("Этап 1/2: Загрузка оригинала завершена успешно.")
+                self.log("Step 1/2: Original download finished successfully.")
                 if quality_code == "atmos":
-                    self.log("Dolby Atmos скачан как многоканальный аудиофайл (конвертация в MP3 пропущена).")
-                    self.after(0, lambda: self.set_status("Готово", GREEN_COLOR))
+                    self.log("Dolby Atmos downloaded as a multichannel audio file (MP3 conversion skipped).")
+                    self.after(0, lambda: self.set_status("Done", GREEN_COLOR))
                     self.after(0, _unlock_ui)
                 elif self.auto_convert.get():
-                    self.log("Этап 2/2: Начинаю конвертацию m4a в MP3 320 kbps...")
+                    self.log("Step 2/2: Starting m4a to MP3 320 kbps conversion...")
                     # Передаём _unlock_ui внутрь конвертера — UI разблокируется только после FFmpeg!
                     self.after(0, lambda: self.convert_files(on_done_callback=_unlock_ui))
                 else:
-                    self.after(0, lambda: self.set_status("Готово", GREEN_COLOR))
+                    self.after(0, lambda: self.set_status("Done", GREEN_COLOR))
                     self.after(0, _unlock_ui)
             else:
-                err_msg = download_errors[0] if download_errors else f"Код возврата: {returncode}"
+                err_msg = download_errors[0] if download_errors else f"Return code: {returncode}"
                 app_logger.error(f"Download aborted: {err_msg}")
                 if is_codec_missing:
-                    self.log("Внимание: У этого трека нет версии Dolby Atmos! Переключите качество на ALAC или AAC.")
+                    self.log("Warning: This track has no Dolby Atmos version! Switch quality to ALAC or AAC.")
                 else:
-                    self.log(f"Загрузка прервана: {err_msg}")
-                self.after(0, lambda: self.set_status("Ошибка загрузки", RED_COLOR))
+                    self.log(f"Download interrupted: {err_msg}")
+                self.after(0, lambda: self.set_status("Download error", RED_COLOR))
                 self.after(0, _unlock_ui)
 
         try:
@@ -693,12 +693,12 @@ class App(ctk.CTk):
         except Exception as err:
             self.is_downloading = False
             self.download_button.configure(state="normal")
-            app_logger.exception("Исключение при вызове amdl:")
-            self.log(f"Ошибка запуска загрузки: {err}")
-            self.set_status("Ошибка", RED_COLOR)
+            app_logger.exception("Exception while calling amdl:")
+            self.log(f"Error starting download: {err}")
+            self.set_status("Error", RED_COLOR)
 
     def convert_files(self, on_done_callback=None):
-        self.set_status("Конвертация в MP3...", YELLOW_COLOR)
+        self.set_status("Converting to MP3...", YELLOW_COLOR)
         self.convert_button.configure(state="disabled")
 
         def _worker():
@@ -707,11 +707,11 @@ class App(ctk.CTk):
                     log_callback=self.log,
                     download_artwork=bool(self.download_artwork.get()),
                 )
-                self.log(f"Конвертация завершена. Успешно: {converted}. Ошибок: {failed}.")
-                self.after(0, lambda: self.set_status("Готово", GREEN_COLOR))
+                self.log(f"Conversion finished. Succeeded: {converted}. Errors: {failed}.")
+                self.after(0, lambda: self.set_status("Done", GREEN_COLOR))
             except Exception as err:
                 self.log(str(err))
-                self.after(0, lambda: self.set_status("Ошибка ffmpeg", RED_COLOR))
+                self.after(0, lambda: self.set_status("ffmpeg error", RED_COLOR))
             finally:
                 self.after(0, lambda: self.convert_button.configure(state="normal"))
                 if on_done_callback:
@@ -720,7 +720,7 @@ class App(ctk.CTk):
         threading.Thread(target=_worker, daemon=True).start()
 
     def on_close(self):
-        self.log("Закрываю приложение...")
+        self.log("Closing the application...")
         stop_wrapper_process(getattr(self, "wrapper_proc", None))
 
         if self.download_process and self.download_process.poll() is None:
