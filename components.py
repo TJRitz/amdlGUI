@@ -28,20 +28,20 @@ USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) amdlGUI/1.1"
 
 
 def ensure_executable(path: Path) -> None:
-    """Выдаёт права на запуск бинарника на Linux/macOS (chmod +x)."""
+    """Grants execute permission to the binary on Linux/macOS (chmod +x)."""
     if not IS_WIN and path.exists():
         path.chmod(path.stat().st_mode | 0o755)
 
 
 def find_ffmpeg() -> Path | None:
-    """Ищет ffmpeg в internal, корне проекта, папке пользователя или в системном PATH."""
+    """Looks for ffmpeg in internal, the project root, the user folder, or the system PATH."""
     home = Path.home()
     candidates = [
         FFMPEG_EXE,
         INTERNAL_DIR / "bin" / FFMPEG_EXE.name,
         BASE_DIR / FFMPEG_EXE.name,
         BASE_DIR / "bin" / FFMPEG_EXE.name,
-        *list(home.glob("OneDrive/Документы/ffmpeg*/bin/ffmpeg.exe")),
+        *list(home.glob("OneDrive/Documents/ffmpeg*/bin/ffmpeg.exe")),
         *list(home.glob("Documents/ffmpeg*/bin/ffmpeg.exe")),
     ]
     for candidate in candidates:
@@ -55,7 +55,7 @@ def find_ffmpeg() -> Path | None:
 
 
 def get_missing_components() -> list[str]:
-    """Возвращает список отсутствующих компонентов ядра."""
+    """Returns the list of missing core components."""
     missing = []
     if not WRAPPER_EXE.exists():
         missing.append("wrapper-lite")
@@ -72,7 +72,7 @@ def _download_with_progress(
     label: str,
     log_callback: Callable[[str], None],
 ) -> None:
-    """Скачивает файл по URL с выводом прогресс-бара в консоль GUI."""
+    """Downloads a file by URL with a progress bar in the GUI console."""
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
 
     with urllib.request.urlopen(req, timeout=120) as resp, open(dest, "wb") as out:
@@ -97,13 +97,13 @@ def _download_with_progress(
                     filled = int(bar_len * downloaded / total_size)
                     bar = "█" * filled + "░" * (bar_len - filled)
                     mb_total = total_size / (1024 * 1024)
-                    log_callback(f"\r{label}: [{bar}] {percent:5.1f}% ({mb_done:.1f} / {mb_total:.1f} МБ)")
+                    log_callback(f"\r{label}: [{bar}] {percent:5.1f}% ({mb_done:.1f} / {mb_total:.1f} MB)")
                 else:
-                    log_callback(f"\r{label}: {mb_done:.1f} МБ...")
+                    log_callback(f"\r{label}: {mb_done:.1f} MB...")
 
 
 def _resolve_github_asset_url(api_url: str, os_token: str) -> tuple[str, str]:
-    """Находит прямую ссылку на архив под нужную ОС в последнем релизе GitHub."""
+    """Finds the direct archive link for the target OS in the latest GitHub release."""
     req = urllib.request.Request(
         api_url,
         headers={"User-Agent": USER_AGENT, "Accept": "application/vnd.github+json"},
@@ -116,11 +116,11 @@ def _resolve_github_asset_url(api_url: str, os_token: str) -> tuple[str, str]:
         if os_token in name and ("amd64" in name or "x86_64" in name):
             return asset["browser_download_url"], asset["name"]
 
-    raise RuntimeError(f"Подходящий релиз для {os_token} не найден в {api_url}")
+    raise RuntimeError(f"A suitable release for {os_token} not found in {api_url}")
 
 
 def _extract_single_binary(archive_path: Path, binary_name: str, target_path: Path) -> None:
-    """Извлекает один исполняемый файл из .zip или .tar.* архива."""
+    """Extracts a single executable from a .zip or .tar.* archive."""
     target_path.parent.mkdir(parents=True, exist_ok=True)
 
     if zipfile.is_zipfile(archive_path):
@@ -140,72 +140,72 @@ def _extract_single_binary(archive_path: Path, binary_name: str, target_path: Pa
                             shutil.copyfileobj(src, dst)
                     break
     else:
-        raise RuntimeError(f"Неподдерживаемый формат архива: {archive_path.name}")
+        raise RuntimeError(f"Unsupported archive format: {archive_path.name}")
 
     if not target_path.exists():
-        raise RuntimeError(f"Файл {binary_name} не найден внутри архива {archive_path.name}.")
+        raise RuntimeError(f"File {binary_name} not found inside archive {archive_path.name}.")
 
     ensure_executable(target_path)
 
 
 def ensure_ffmpeg(log_callback: Callable[[str], None]) -> Path:
-    """Ищет ffmpeg; при отсутствии скачивает и распаковывает под текущую ОС."""
+    """Looks for ffmpeg; if missing, downloads and extracts it for the current OS."""
     existing = find_ffmpeg()
     if existing:
         return existing
 
     INTERNAL_DIR.mkdir(parents=True, exist_ok=True)
-    log_callback(f"FFmpeg не найден локально. Скачиваю {FFMPEG_EXE.name}...")
+    log_callback(f"FFmpeg not found locally. Downloading {FFMPEG_EXE.name}...")
 
     download_url = FFMPEG_WIN_URL if IS_WIN else FFMPEG_LINUX_URL
     archive_name = "ffmpeg.zip" if IS_WIN else "ffmpeg.tar.xz"
 
     with tempfile.TemporaryDirectory() as tmp_dir:
         archive_path = Path(tmp_dir) / archive_name
-        _download_with_progress(download_url, archive_path, "Скачивание FFmpeg", log_callback)
-        log_callback(f"Архив загружен. Извлекаю {FFMPEG_EXE.name}...")
+        _download_with_progress(download_url, archive_path, "Downloading FFmpeg", log_callback)
+        log_callback(f"Archive downloaded. Extracting {FFMPEG_EXE.name}...")
         _extract_single_binary(archive_path, FFMPEG_EXE.name, FFMPEG_EXE)
 
-    log_callback(f"FFmpeg успешно установлен в internal/{FFMPEG_EXE.name}.")
+    log_callback(f"FFmpeg installed successfully in internal/{FFMPEG_EXE.name}.")
     return FFMPEG_EXE
 
 
 def ensure_amdl(log_callback: Callable[[str], None]) -> Path:
-    """Проверяет наличие amdl; при отсутствии скачивает актуальный релиз с GitHub."""
+    """Checks for amdl; if missing, downloads the current release from GitHub."""
     if AMDL_EXE.exists():
         ensure_executable(AMDL_EXE)
         return AMDL_EXE
 
     INTERNAL_DIR.mkdir(parents=True, exist_ok=True)
     os_token = "windows" if IS_WIN else "linux"
-    log_callback(f"Компонент {AMDL_EXE.name} не найден. Получаю релиз с GitHub...")
+    log_callback(f"Component {AMDL_EXE.name} not found. Fetching the release from GitHub...")
 
     url, filename = _resolve_github_asset_url(AMDL_GITHUB_API, os_token)
     with tempfile.TemporaryDirectory() as tmp_dir:
         archive_path = Path(tmp_dir) / filename
-        _download_with_progress(url, archive_path, "Скачивание amdl", log_callback)
-        log_callback(f"Распаковываю {AMDL_EXE.name}...")
+        _download_with_progress(url, archive_path, "Downloading amdl", log_callback)
+        log_callback(f"Extracting {AMDL_EXE.name}...")
         _extract_single_binary(archive_path, AMDL_EXE.name, AMDL_EXE)
 
-    log_callback(f"Компонент {AMDL_EXE.name} готов к работе.")
+    log_callback(f"Component {AMDL_EXE.name} is ready.")
     return AMDL_EXE
 
 
 def ensure_wrapper(log_callback: Callable[[str], None]) -> Path:
-    """Проверяет наличие wrapper-lite; при отсутствии скачивает и распаковывает в internal/."""
+    """Checks for wrapper-lite; if missing, downloads and extracts it into internal/."""
     if WRAPPER_EXE.exists():
         ensure_executable(WRAPPER_EXE)
         return WRAPPER_EXE
 
     INTERNAL_DIR.mkdir(parents=True, exist_ok=True)
     os_token = "windows" if IS_WIN else "linux"
-    log_callback("Компонент wrapper-lite не найден. Получаю релиз с GitHub...")
+    log_callback("wrapper-lite component not found. Fetching the release from GitHub...")
 
     url, filename = _resolve_github_asset_url(WRAPPER_GITHUB_API, os_token)
     with tempfile.TemporaryDirectory() as tmp_dir:
         archive_path = Path(tmp_dir) / filename
-        _download_with_progress(url, archive_path, "Скачивание wrapper-lite", log_callback)
-        log_callback("Распаковываю wrapper-lite...")
+        _download_with_progress(url, archive_path, "Downloading wrapper-lite", log_callback)
+        log_callback("Extracting wrapper-lite...")
 
         if zipfile.is_zipfile(archive_path):
             with zipfile.ZipFile(archive_path, "r") as zf:
@@ -220,11 +220,11 @@ def ensure_wrapper(log_callback: Callable[[str], None]) -> Path:
                 dest_root.mkdir(parents=True, exist_ok=True)
                 tf.extractall(dest_root)
         else:
-            raise RuntimeError(f"Неподдерживаемый формат архива: {filename}")
+            raise RuntimeError(f"Unsupported archive format: {filename}")
 
     if not WRAPPER_EXE.exists():
-        raise RuntimeError(f"Не удалось найти {WRAPPER_EXE.name} после распаковки.")
+        raise RuntimeError(f"Could not find {WRAPPER_EXE.name} after extraction.")
 
     ensure_executable(WRAPPER_EXE)
-    log_callback("Компонент wrapper-lite успешно установлен.")
+    log_callback("wrapper-lite component installed successfully.")
     return WRAPPER_EXE
