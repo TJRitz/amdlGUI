@@ -1,6 +1,6 @@
 """
 config.py
-Конфигурация проекта: пути, константы интерфейса, регионы и режимы качества.
+Project configuration: paths, interface constants, regions and quality modes.
 """
 
 import sys
@@ -88,18 +88,18 @@ DOWNLOAD_FOLDERS = [
 
 # Доступные регионы каталога Apple Music (Storefronts)
 STOREFRONTS = {
-    "kz": "Казахстан (kz)",
-    "us": "США (us)",
-    "ru": "Россия (ru)",
-    "tr": "Турция (tr)",
-    "gb": "Великобритания (gb)",
-    "de": "Германия (de)",
-    "ua": "Украина (ua)",
-    "by": "Беларусь (by)",
-    "am": "Армения (am)",
-    "ge": "Грузия (ge)",
-    "uz": "Узбекистан (uz)",
-    "jp": "Япония (jp)",
+    "kz": "Kazakhstan (kz)",
+    "us": "United States (us)",
+    "ru": "Russia (ru)",
+    "tr": "Turkey (tr)",
+    "gb": "United Kingdom (gb)",
+    "de": "Germany (de)",
+    "ua": "Ukraine (ua)",
+    "by": "Belarus (by)",
+    "am": "Armenia (am)",
+    "ge": "Georgia (ge)",
+    "uz": "Uzbekistan (uz)",
+    "jp": "Japan (jp)",
 }
 
 # Режимы качества аудио и соответствующие CLI-флаги для amdl
