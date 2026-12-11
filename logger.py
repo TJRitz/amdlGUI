@@ -1,7 +1,7 @@
 """
 logger.py
-Централизованный логгер с понятными именами файлов (app_YYYY-MM-DD_HH-MM-SS.log)
-и автоочисткой: на диске хранится максимум 10 последних файлов логов.
+Centralized logger with readable file names (app_YYYY-MM-DD_HH-MM-SS.log)
+and auto-cleanup: at most the 10 latest log files are kept on disk.
 """
 
 import sys
@@ -19,7 +19,7 @@ from config import (
 MAX_LOG_FILES = 10
 
 def cleanup_old_logs():
-    """Оставляет только последние MAX_LOG_FILES логов, удаляя старые."""
+    """Keeps only the latest MAX_LOG_FILES logs, deleting older ones."""
     try:
         log_files = sorted(
             LOGS_DIR.glob("app_*.log"),
