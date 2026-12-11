@@ -1,10 +1,10 @@
 """
 services.py
-Бизнес-логика, внешние процессы и API:
-- Управление wrapper-lite фоновым сервисом
-- Поиск треков через публичный iTunes API
-- Запуск загрузки amdl.exe
-- Пакетная конвертация m4a в mp3 через ffmpeg
+Business logic, external processes and APIs:
+- Managing the wrapper-lite background service
+- Track search via the public iTunes API
+- Launching amdl.exe downloads
+- Batch m4a to mp3 conversion via ffmpeg
 """
 from __future__ import annotations
 import json
@@ -47,7 +47,7 @@ from settings_manager import find_ffmpeg
 
 
 def is_wrapper_running() -> bool:
-    """Проверяет доступность порта бэкенда wrapper-lite."""
+    """Checks whether the wrapper-lite backend port is available."""
     try:
         with socket.create_connection((WRAPPER_HOST, WRAPPER_PORT), timeout=1):
             return True
@@ -56,7 +56,7 @@ def is_wrapper_running() -> bool:
 
 
 def get_audio_metadata(file_path: Path) -> dict:
-    """Извлекает теги (artist, album, title, track) из m4a через mutagen без ffprobe.exe."""
+    """Extracts tags (artist, album, title, track) from m4a via mutagen without ffprobe.exe."""
     try:
         audio = MP4(str(file_path))
         tags = audio.tags or {}
@@ -96,11 +96,11 @@ def get_audio_metadata(file_path: Path) -> dict:
 
 
 def sanitize_filename(name: str) -> str:
-    """Удаляет запрещенные в Windows символы для имен папок и файлов."""
+    """Removes characters that are invalid in Windows folder and file names."""
     return re.sub(r'[<>:"/\\|?*]', "", name).strip()
 
 def _remove_empty_dirs(start_dir: Path, stop_at: Path) -> None:
-    """Удаляет пустые папки вверх по дереву до stop_at с учётом задержки блокировки в Windows."""
+    """Deletes empty folders up the tree to stop_at, accounting for Windows lock delays."""
     current = start_dir
     stop_resolved = stop_at.resolve()
 
@@ -130,7 +130,7 @@ _wrapper_proc: subprocess.Popen | None = None
 
 
 def kill_process_tree(proc: subprocess.Popen | None) -> None:
-    """Мгновенно завершает процесс вместе со всеми его дочерними процессами (QEMU/FFmpeg)."""
+    """Instantly terminates the process together with all its child processes (QEMU/FFmpeg)."""
     if proc is None or proc.poll() is not None:
         return
 
@@ -153,14 +153,14 @@ def kill_process_tree(proc: subprocess.Popen | None) -> None:
 
 
 def start_wrapper_process() -> subprocess.Popen:
-    """Запускает wrapper-lite-qemu в изолированной группе процессов без окна консоли."""
+    """Starts wrapper-lite-qemu in an isolated process group without a console window."""
     global _wrapper_proc
 
     if _wrapper_proc is not None and _wrapper_proc.poll() is None:
         return _wrapper_proc
 
     if not WRAPPER_EXE.exists():
-        raise FileNotFoundError(f"Файл {WRAPPER_EXE.name} не найден в {WRAPPER_DIR}")
+        raise FileNotFoundError(f"File {WRAPPER_EXE.name} not found in {WRAPPER_DIR}")
 
     ensure_executable(WRAPPER_EXE)
 
@@ -179,7 +179,7 @@ def start_wrapper_process() -> subprocess.Popen:
 
 
 def cleanup_wrapper_processes() -> None:
-    """Мгновенно завершает wrapper-lite и отвязанные процессы QEMU."""
+    """Instantly terminates wrapper-lite and detached QEMU processes."""
     if IS_WIN:
         # Сначала убиваем wrapper, чтобы он не перезапустил QEMU, затем сам эмулятор
         for exe_name in ("wrapper-lite-qemu.exe", "qemu-system-x86_64.exe", "qemu-system-aarch64.exe"):
@@ -207,7 +207,7 @@ def cleanup_wrapper_processes() -> None:
 
 
 def stop_wrapper_process(proc: subprocess.Popen | None = None) -> None:
-    """Останавливает wrapper-lite и все дочерние процессы QEMU, включая отвязанные."""
+    """Stops wrapper-lite and all child QEMU processes, including detached ones."""
     global _wrapper_proc
 
     if proc is not None and proc is not _wrapper_proc:
@@ -223,23 +223,23 @@ def wait_for_wrapper(
     interval: float = 2.0,
     on_tick: Callable[[str], None] | None = None,
 ) -> bool:
-    """Ожидает поднятия сервиса на порту 12340 с тайм-аутом."""
+    """Waits for the service to come up on port 12340 with a timeout."""
     start_time = time.time()
     while time.time() - start_time < timeout_seconds:
         if is_wrapper_running():
             return True
         if _wrapper_proc is not None and _wrapper_proc.poll() is not None:
             if on_tick:
-                on_tick(f'wrapper-lite завершился досрочно (код: {_wrapper_proc.returncode}).')
+                on_tick(f'wrapper-lite exited early (code: {_wrapper_proc.returncode}).')
             return False
         if on_tick:
-            on_tick("Ожидаю запуск wrapper-lite...")
+            on_tick("Waiting for wrapper-lite to start...")
         time.sleep(interval)
     return False
 
 
 def search_apple_music(query: str, storefront: str, limit: int = 15) -> list[dict]:
-    """Выполняет поиск треков через открытый Apple iTunes Search API."""
+    """Searches for tracks via the public Apple iTunes Search API."""
     params = urllib.parse.urlencode({
         "term": query,
         "country": storefront,
@@ -277,8 +277,8 @@ def search_apple_music(query: str, storefront: str, limit: int = 15) -> list[dic
                 clean_url = f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
 
         results.append({
-            "track_name": item.get("trackName", "Без названия"),
-            "artist_name": item.get("artistName", "Неизвестный исполнитель"),
+            "track_name": item.get("trackName", "Untitled"),
+            "artist_name": item.get("artistName", "Unknown artist"),
             "album_name": item.get("collectionName", ""),
             "duration": duration_str,
             "url": clean_url,
@@ -304,7 +304,7 @@ def run_amdl_download(
         cmd.append("--atmos")
 
     cmd.append(url)
-    log_callback(f"Команда: {' '.join(cmd)}")
+    log_callback(f"Command: {' '.join(cmd)}")
 
     process = subprocess.Popen(
         cmd,
@@ -343,7 +343,7 @@ def convert_all_m4a_to_mp3(
             m4a_files.extend(root.rglob("*.m4a"))
 
     if not m4a_files:
-        log_callback("Файлы .m4a для конвертации не найдены.")
+        log_callback("No .m4a files found for conversion.")
         return 0, 0
 
     converted = 0
@@ -380,7 +380,7 @@ def convert_all_m4a_to_mp3(
             target_dir.mkdir(parents=True, exist_ok=True)
             mp3_file = target_dir / clean_filename
 
-            log_callback(f"Конвертирую: {clean_artist} - {clean_track_name}")
+            log_callback(f"Converting: {clean_artist} - {clean_track_name}")
 
             artwork_flags = ["-c:v", "copy"] if download_artwork else ["-vn"]
 
@@ -441,16 +441,16 @@ def convert_all_m4a_to_mp3(
                                 extra.unlink(missing_ok=True)
 
                 converted += 1
-                log_callback(f"Готово: {clean_filename}")
+                log_callback(f"Done: {clean_filename}")
             else:
                 failed += 1
-                log_callback(f"Ошибка конвертации {file.name}: {result.stderr[:200]}")
+                log_callback(f"Conversion error {file.name}: {result.stderr[:200]}")
 
 
 
         except subprocess.TimeoutExpired:
             failed += 1
-            log_callback(f"Таймаут конвертации {file.name} (>120 c). Файл пропущен.")
+            log_callback(f"Conversion timeout {file.name} (>120 s). File skipped.")
             # Удаляем недописанный mp3, если ffmpeg успел его создать
             try:
                 if mp3_file.exists():
@@ -460,6 +460,6 @@ def convert_all_m4a_to_mp3(
 
         except Exception as e:
             failed += 1
-            log_callback(f"Ошибка обработки {file.name}: {e}")
+            log_callback(f"Processing error {file.name}: {e}")
 
     return converted, failed
